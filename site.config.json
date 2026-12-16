@@ -25,12 +25,12 @@
       "watermark": false
     },
     "full": {
-      "size": 0,
+      "size": 2560,
       "quality": 90,
       "watermark": false
     },
     "download": {
-      "size": 0,
+      "size": 2560,
       "quality": 95,
       "watermark": true
     }

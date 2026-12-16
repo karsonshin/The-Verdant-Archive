@@ -435,7 +435,7 @@ function pageGallery(q) {
   };
   function drawChips() {
     chips.replaceChildren(h('button', { class: 'chip', type: 'button', 'aria-pressed': !p.cat, onclick: () => set('cat', '') }, 'All'),
-      ...DB.categories.map((c) => h('button', { class: 'chip', type: 'button', 'aria-pressed': p.cat === c, onclick: () => set('cat', p.cat === c ? '' : c) }, c, h('span', { class: 'n' }, catCount(c)))));
+      ...DB.categories.filter((c) => catCount(c) || p.cat === c).map((c) => h('button', { class: 'chip', type: 'button', 'aria-pressed': p.cat === c, onclick: () => set('cat', p.cat === c ? '' : c) }, c, h('span', { class: 'n' }, catCount(c)))));
   }
   function refresh() {
     const { list, found } = runSearch(p);
@@ -494,11 +494,15 @@ function pageGallery(q) {
 function pageAlbums() {
   const tops = DB.albums.filter((a) => !a.parent);
   setList(ALL.slice().sort(SORTS.newest), '#/albums');
+  // Albums without sub-albums share a grid; a parent with sub-albums gets its own group.
+  const groups = [];
+  for (const a of tops) {
+    const kids = DB.albums.filter((k) => k.parent === a.id), last = groups.at(-1);
+    if (!kids.length && last?.solo) last.list.push(a);
+    else groups.push({ solo: !kids.length, list: [a, ...kids] });
+  }
   return h('div', { class: 'page' }, pageHead('Albums', 'Collections, in the order I like to tell them.'),
-    tops.length ? tops.map((a) => {
-      const kids = DB.albums.filter((k) => k.parent === a.id);
-      return h('section', { class: 'album-group' }, h('div', { class: 'cards' }, albumCard(a), kids.map(albumCard)));
-    }) : empty('No albums yet.'),
+    groups.length ? groups.map((g) => h('section', { class: 'album-group' }, h('div', { class: 'cards' }, g.list.map(albumCard)))) : empty('No albums yet.'),
     feelCollections());
 }
 

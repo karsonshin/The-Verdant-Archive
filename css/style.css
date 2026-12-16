@@ -63,7 +63,8 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 @media (max-width: 860px) {
   .bar { gap: .5rem .75rem; }
   .brand { order: 1; } #theme { order: 2; margin-left: auto; } .search { order: 3; flex: 1 1 100%; } .search input { width: 100%; }
-  nav.main { order: 4; width: 100%; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter) 4px; }
+  nav.main { order: 4; flex: 1 1 100%; flex-wrap: wrap; justify-content: space-between; gap: 0; margin: 0; padding-bottom: 4px; }
+  nav.main a { padding-inline: .2rem; font-size: .9rem; }
 }
 
 /* ---------- page furniture ---------- */

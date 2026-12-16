@@ -101,7 +101,7 @@ npm ci
 
 Public repo → **Settings → Pages → Source: Deploy from a branch → `main` / `(root)`**. There is no workflow to run; `.nojekyll` tells Pages to serve the files as they are. All URLs are relative and routing uses `#/…`, so the site works at the project path *and* at a custom domain (add the domain under Pages, add a `CNAME` file, set `basePath` to `/` in Settings).
 
-> **Size warning.** GitHub Pages sites are limited to about **1 GB**. `media/` is currently about **2.9 GB**, mostly because every photo keeps a full-resolution viewing copy and a full-resolution download. See *How storage works* for ways to shrink it, and [`docs/OPERATIONS.md`](docs/OPERATIONS.md) for hosting somewhere without that limit. The admin's **Health** tab flags this.
+> **Size limit.** GitHub Pages sites are limited to about **1 GB**. `media/` is currently about **0.3 GB**, with the viewing and download copies capped at 2560 px. See *How storage works*, and [`docs/OPERATIONS.md`](docs/OPERATIONS.md) for hosting somewhere without that limit. The admin's **Health** tab flags this.
 
 ### 3. (Only for dropping files on GitHub.com) a token for the cross-repo push
 
@@ -156,12 +156,12 @@ In the **private** repo, upload into `inbox/` (`inbox/Iceland/…` makes an albu
 |---|---|---|---|
 | `thumb.webp` | 400 px | WebP q72 | no |
 | `medium.webp` | 1080 px | WebP q80 | no |
-| `full.webp` | the photo's own size | WebP q90 | no |
-| `download.jpg` | the photo's own size | JPEG q95 | **yes, and only here** |
+| `full.webp` | 2560 px | WebP q90 | no |
+| `download.jpg` | 2560 px | JPEG q95 | **yes, and only here** |
 
 Videos: `v1080.mp4` (plus `v720.mp4` when the source is larger), a `medium.webp` poster, `thumb.webp` and an animated `preview.webp`; the MP4s have the watermark burned in. Every public copy has its metadata, including GPS, stripped.
 
-**The trade-off you chose:** nothing is watermarked while viewing, and the watermark appears on the file a visitor saves with the Download button. It also means anyone can save `full.webp` unwatermarked, and each photo costs roughly 10 to 25 MB of this repo. To shrink the repo, set `derivatives.full.size` (and/or `derivatives.download.size`) in `site.config.json` to a cap such as `2560`, then run `node tools/ingest.mjs --regenerate`. A `full.webp` over 80 MB is re-encoded smaller so it can never hit GitHub's 100 MB file limit.
+**The trade-off you chose:** nothing is watermarked while viewing, and the watermark appears on the file a visitor saves with the Download button. It also means anyone can save `full.webp` unwatermarked. Both large copies are capped at 2560 px to keep the site small; to change that, set `derivatives.full.size` and `derivatives.download.size` in `site.config.json` (`0` = the photo's own size), then run `node tools/ingest.mjs --regenerate`. A `full.webp` over 80 MB is re-encoded smaller so it can never hit GitHub's 100 MB file limit.
 
 **Smart storage:** responsive `srcset` (the browser picks the smallest sharp file), the viewer upgrades thumb → medium → full only as you zoom, duplicates are caught by SHA-256 even under a new name, existing copies are skipped (`--force` or `--regenerate` rebuilds), and originals never enter this repo.
 
